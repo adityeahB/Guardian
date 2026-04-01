@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>River Buoy Monitoring Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-[#0a0a0b] text-slate-200 font-sans min-h-screen flex flex-col">
+    <div id="root"></div>
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-[#0f0f11] sticky top-0 z-[1000] px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg shadow-lg shadow-blue-900/20">
+                    <i data-lucide="waves" class="text-white w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-tight" data-i18n="app_title">River Buoy Monitoring</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold" data-i18n="app_subtitle">Portugal Environmental Network</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex flex-col items-end mr-2">
+                    <span class="text-[10px] text-slate-500 uppercase font-bold" data-i18n="total_readings">Total Readings</span>
+                    <span id="global-counter" class="text-blue-400 font-mono font-bold">1,228</span>
+                </div>
+                
+                <div class="h-8 w-[1px] bg-slate-800 hidden md:block"></div>
+
+                <div class="flex items-center gap-2 bg-slate-900/50 p-1 rounded-lg border border-slate-800">
+                    <button id="lang-en" class="px-3 py-1 rounded text-xs font-bold transition-all bg-blue-600 text-white">EN</button>
+                    <button id="lang-pt" class="px-3 py-1 rounded text-xs font-bold transition-all text-slate-400 hover:text-white">PT</button>
+                </div>
+
+                <button id="sim-toggle" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors" title="Pause/Resume Simulation">
+                    <i data-lucide="pause" id="sim-icon" class="w-4 h-4 text-slate-300"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-6 max-w-7xl mx-auto w-full space-y-6">
+        
+        <!-- Top Stats & Map Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Map Container -->
+            <div class="lg:col-span-2 bg-[#0f0f11] rounded-2xl border border-slate-800 overflow-hidden shadow-xl flex flex-col h-[400px] lg:h-[500px]">
+                <div class="px-4 py-3 border-b border-slate-800 flex justify-between items-center bg-slate-900/30">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="map" class="w-4 h-4 text-blue-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300" data-i18n="live_map">Live Buoy Tracking</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input type="checkbox" id="auto-center" checked class="w-3 h-3 rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900">
+                            <span class="text-[10px] font-bold text-slate-500 group-hover:text-slate-300 transition-colors uppercase" data-i18n="auto_center">Auto-Center</span>
+                        </label>
+                        <button id="reset-sim" class="text-[10px] font-bold text-slate-500 hover:text-red-400 transition-colors uppercase flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span data-i18n="reset">Reset</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="map" class="flex-grow z-10"></div>
+            </div>
+
+            <!-- Buoy Selector & Quick Stats -->
+            <div class="space-y-4">
+                <div class="bg-[#0f0f11] rounded-2xl border border-slate-800 p-4 shadow-xl">
+                    <h3 class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4" data-i18n="select_buoy">Select Monitoring Station</h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button id="btn-buoy-tejo" class="buoy-btn active flex items-center justify-between p-4 rounded-xl border border-blue-500/30 bg-blue-500/5 transition-all">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+                                <div class="text-left">
+                                    <p class="text-sm font-bold text-white">Rio Tejo (Tagus)</p>
+                                    <p class="text-[10px] text-slate-500 font-mono uppercase">Station ID: B-01-TJ</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600"></i>
+                        </button>
+                        <button id="btn-buoy-douro" class="buoy-btn flex items-center justify-between p-4 rounded-xl border border-slate-800 bg-slate-900/20 hover:bg-slate-800/40 transition-all">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                <div class="text-left">
+                                    <p class="text-sm font-bold text-white">Rio Douro</p>
+                                    <p class="text-[10px] text-slate-500 font-mono uppercase">Station ID: B-02-DR</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#0f0f11] rounded-2xl border border-slate-800 p-5 shadow-xl space-y-4">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <h3 class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1" data-i18n="current_status">Current Station Status</h3>
+                            <p id="active-buoy-name" class="text-xl font-bold text-white">Rio Tejo</p>
+                        </div>
+                        <div id="status-badge" class="px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
+                            Optimal
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 pt-2">
+                        <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/50">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1" data-i18n="last_update">Last Update</p>
+                            <p id="last-update-time" class="text-xs font-mono text-slate-300">--:--:--</p>
+                        </div>
+                        <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/50">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1" data-i18n="next_reading">Next Reading</p>
+                            <p id="next-reading-countdown" class="text-xs font-mono text-blue-400">120s</p>
+                        </div>
+                    </div>
+
+                    <button id="export-csv" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span data-i18n="export_csv">Export Station Data (CSV)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parameter Grid -->
+        <div id="parameter-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Parameter cards will be injected here by JS -->
+        </div>
+
+        <!-- Charts Section -->
+        <div class="bg-[#0f0f11] rounded-2xl border border-slate-800 p-6 shadow-xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-white" data-i18n="historical_trends">Historical Trends</h3>
+                    <p class="text-xs text-slate-500" data-i18n="chart_description">Time-series analysis of water quality parameters</p>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/50 p-1 rounded-lg border border-slate-800">
+                    <button class="chart-toggle active px-3 py-1 rounded text-[10px] font-bold transition-all bg-slate-800 text-white" data-param="temp">TEMP</button>
+                    <button class="chart-toggle px-3 py-1 rounded text-[10px] font-bold transition-all text-slate-500 hover:text-slate-300" data-param="ph">pH</button>
+                    <button class="chart-toggle px-3 py-1 rounded text-[10px] font-bold transition-all text-slate-500 hover:text-slate-300" data-param="do">DO</button>
+                    <button class="chart-toggle px-3 py-1 rounded text-[10px] font-bold transition-all text-slate-500 hover:text-slate-300" data-param="turb">TURB</button>
+                </div>
+            </div>
+            <div class="h-[300px] w-full">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="bg-[#0f0f11] rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+            <div class="px-6 py-4 border-b border-slate-800 bg-slate-900/30 flex justify-between items-center">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="recent_readings">Recent Data Logs</h3>
+                <span class="text-[10px] font-mono text-slate-500 uppercase" data-i18n="showing_last_10">Showing last 10 points</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/50 text-[10px] uppercase tracking-widest text-slate-500 font-bold border-b border-slate-800">
+                            <th class="px-6 py-4">ID</th>
+                            <th class="px-6 py-4" data-i18n="timestamp">Timestamp</th>
+                            <th class="px-6 py-4" data-i18n="coordinates">Coordinates</th>
+                            <th class="px-6 py-4">Temp (°C)</th>
+                            <th class="px-6 py-4">pH</th>
+                            <th class="px-6 py-4">DO (mg/L)</th>
+                            <th class="px-6 py-4">Turb (NTU)</th>
+                            <th class="px-6 py-4" data-i18n="status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body" class="text-xs font-mono text-slate-400">
+                        <!-- Table rows will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-slate-800 bg-[#0f0f11] px-6 py-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <p class="text-sm text-slate-400 font-medium">Designed in Portugal by <span class="text-white">Aditya Neil Banerjee</span></p>
+                <p class="text-[9px] text-slate-600 uppercase tracking-widest mt-1">Technology demonstrator. Awaiting final go-live instructions.</p>
+            </div>
+            
+            <div class="flex flex-col items-center md:items-end gap-2">
+                <div class="flex items-center gap-6">
+                    <a href="./privacy.html" class="text-[10px] font-bold text-slate-500 hover:text-blue-400 transition-colors uppercase tracking-widest" data-i18n="privacy_policy">Privacy Policy</a>
+                    <span class="text-[10px] text-slate-700">|</span>
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">&copy; <span id="current-year">2026</span> Portugal Environmental Network</span>
+                </div>
+                <p class="text-[9px] text-slate-600 italic" data-i18n="gdpr_notice">This application does not use cookies or tracking scripts. All data is processed client-side.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- App Scripts -->
+    <script src="./js/i18n.js"></script>
+    <script src="./js/dataGenerator.js"></script>
+    <script src="./js/app.js"></script>
+    
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+        // Initialize Lucide icons for static version
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+        const yearEl = document.getElementById('current-year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>

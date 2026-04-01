@@ -1,0 +1,126 @@
+/* Custom Styles for River Buoy Dashboard */
+
+:root {
+    --bg-dark: #0a0a0b;
+    --card-dark: #0f0f11;
+    --border-dark: #1e1e24;
+    --accent-blue: #3b82f6;
+    --accent-emerald: #10b981;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0a0b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e1e24;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2d2d35;
+}
+
+/* Map Customization */
+#map {
+    background: #0a0a0b;
+}
+
+.leaflet-container {
+    background: #0a0a0b !important;
+}
+
+.leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.leaflet-control-attribution {
+    background: rgba(15, 15, 17, 0.8) !important;
+    color: #475569 !important;
+    font-size: 8px !important;
+    text-transform: uppercase;
+}
+
+.leaflet-bar a {
+    background-color: #0f0f11 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #1e1e24 !important;
+}
+
+.leaflet-bar a:hover {
+    background-color: #1e1e24 !important;
+    color: #f8fafc !important;
+}
+
+/* Custom Marker Styles */
+.buoy-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.marker-pin {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+.marker-pulse {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.5); opacity: 0.8; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* Dashboard Animations */
+.parameter-card {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.parameter-card:hover {
+    transform: translateY(-2px);
+    border-color: #3b82f644;
+}
+
+.buoy-btn.active {
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* Chart Tooltip Customization */
+#chartjs-tooltip {
+    background: rgba(15, 15, 17, 0.95) !important;
+    border: 1px solid #1e1e24 !important;
+    border-radius: 8px !important;
+    padding: 8px !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 640px) {
+    .parameter-card {
+        padding: 1rem !important;
+    }
+}
+
+/* Status Colors */
+.status-optimal { color: #10b981; }
+.status-warning { color: #f59e0b; }
+.status-critical { color: #ef4444; }
+
+.bg-status-optimal { background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); }
+.bg-status-warning { background-color: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); }
+.bg-status-critical { background-color: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); }

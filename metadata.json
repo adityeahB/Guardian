@@ -1,0 +1,7 @@
+{
+  "name": "Remix: ROWBOT GUARDIAN",
+  "description": "A river runs through it. Real-time environmental monitoring dashboard for the Tagus and Douro rivers in Portugal.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
